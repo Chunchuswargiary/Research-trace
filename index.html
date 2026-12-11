@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#153a59">
+    <title>ResearchTrace — Research notebook</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="./" aria-label="ResearchTrace home">
+        <span class="brand-mark" aria-hidden="true">RT</span>
+        <span><strong>ResearchTrace</strong><small>Research notebook</small></span>
+      </a>
+      <span class="offline-label"><span aria-hidden="true"></span> Works offline</span>
+    </header>
+
+    <main>
+      <section class="intro">
+        <div>
+          <p class="eyebrow">YOUR RESEARCH, IN ONE PLACE</p>
+          <h1 id="page-title">A clearer trail from question to evidence.</h1>
+          <p class="intro-copy">Record what you searched, keep the sources you found, and see when your research starts going in circles.</p>
+        </div>
+        <div class="intro-note">
+          <span class="note-icon" aria-hidden="true">i</span>
+          <p>This is a local notebook, not a live AI or paper-search service. Your work stays in this browser.</p>
+        </div>
+      </section>
+
+      <div id="storage-message" class="notice notice-error" role="alert" hidden></div>
+      <div class="layout">
+        <div class="main-column">
+          <section class="card">
+            <div class="section-heading">
+              <div><p class="eyebrow">START HERE</p><h2>Research task</h2></div>
+              <span class="step-label">01</span>
+            </div>
+            <form id="task-form" class="stack-form">
+              <label for="task-title">What are you researching?</label>
+              <input id="task-title" name="title" maxlength="160" placeholder="e.g. How do language models hallucinate?" required>
+              <label for="research-question">Research question <span class="optional">Optional</span></label>
+              <textarea id="research-question" name="question" rows="2" maxlength="500" placeholder="What do you want to understand or find out?"></textarea>
+              <div class="form-actions"><button class="button button-primary" type="submit">Save research task</button><span id="task-save-status" class="inline-status" aria-live="polite"></span></div>
+            </form>
+          </section>
+
+          <section class="card">
+            <div class="section-heading">
+              <div><p class="eyebrow">YOUR TRAIL</p><h2>Research activity</h2></div>
+              <span class="step-label">02</span>
+            </div>
+            <p class="section-copy">Log a search or note as you work. Repeating the same search three times without saving a source raises a gentle heads-up.</p>
+            <form id="activity-form" class="stack-form">
+              <label for="activity-type">Activity type</label>
+              <select id="activity-type" name="type">
+                <option value="search">Search</option>
+                <option value="note">Research note</option>
+                <option value="other">Other activity</option>
+              </select>
+              <label for="activity-text"><span id="activity-label">What did you search for?</span></label>
+              <textarea id="activity-text" name="text" rows="2" maxlength="500" placeholder="Enter your search query or a short note" required></textarea>
+              <div class="form-actions"><button class="button button-primary" type="submit">Record activity</button><span id="activity-save-status" class="inline-status" aria-live="polite"></span></div>
+            </form>
+          </section>
+
+          <section class="card">
+            <div class="section-heading">
+              <div><p class="eyebrow">KEEP THE EVIDENCE</p><h2>Sources</h2></div>
+              <span class="count-pill" id="source-count">0 saved</span>
+            </div>
+            <form id="source-form" class="stack-form source-form">
+              <label for="source-title">Title</label>
+              <input id="source-title" name="title" maxlength="240" placeholder="Paper, article, book, or website title" required>
+              <div class="form-row">
+                <div><label for="source-author">Author or publisher <span class="optional">Optional</span></label><input id="source-author" name="author" maxlength="160" placeholder="Author or organization"></div>
+                <div><label for="source-year">Year <span class="optional">Optional</span></label><input id="source-year" name="year" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="2025"></div>
+              </div>
+              <label for="source-url">Link <span class="optional">Optional</span></label>
+              <input id="source-url" name="url" type="url" maxlength="1000" placeholder="https://example.com/paper">
+              <label for="source-note">Why is it useful? <span class="optional">Optional</span></label>
+              <textarea id="source-note" name="note" rows="2" maxlength="500" placeholder="A short summary or reason for keeping this source"></textarea>
+              <div class="form-actions"><button class="button button-primary" type="submit">Add source</button><span id="source-save-status" class="inline-status" aria-live="polite"></span></div>
+            </form>
+            <div id="sources-list" class="empty-state">No sources yet. Add a source you have checked yourself.</div>
+          </section>
+        </div>
+
+        <aside class="side-column">
+          <section class="card summary-card">
+            <div class="section-heading"><div><p class="eyebrow">AT A GLANCE</p><h2>Progress</h2></div></div>
+            <h3 id="summary-title" class="summary-title">No task saved yet</h3>
+            <p id="summary-question" class="summary-question">Save a research task to begin your trail.</p>
+            <div class="progress-track" role="progressbar" aria-label="Research milestones complete" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0"><div id="progress-bar"></div></div>
+            <p id="progress-caption" class="progress-caption">0 of 4 milestones</p>
+            <div class="stats">
+              <div><strong id="activity-count">0</strong><span>Activities</span></div>
+              <div><strong id="summary-source-count">0</strong><span>Sources</span></div>
+            </div>
+            <ul id="milestones" class="milestones"></ul>
+          </section>
+
+          <section id="warning-card" class="card warning-card" hidden>
+            <div class="warning-icon" aria-hidden="true">!</div>
+            <div><h2>Possible search loop</h2><p id="warning-text"></p></div>
+          </section>
+          <section id="healthy-card" class="card healthy-card">
+            <span class="healthy-icon" aria-hidden="true">✓</span>
+            <p>No search loop detected. The heads-up appears after the same search is recorded three times without new evidence.</p>
+          </section>
+
+          <section class="card">
+            <div class="section-heading">
+              <div><p class="eyebrow">TIMELINE</p><h2>Activity log</h2></div>
+            </div>
+            <div id="activity-list" class="activity-list empty-state">Your recorded activity will appear here.</div>
+          </section>
+
+          <section class="card checkpoint-card">
+            <div class="section-heading"><div><p class="eyebrow">PICK UP LATER</p><h2>Checkpoint</h2></div></div>
+            <p class="section-copy">Save a named snapshot of your task, sources, and activity. Restore it if you want to return to that point.</p>
+            <label for="checkpoint-name">Checkpoint name</label>
+            <input id="checkpoint-name" maxlength="80" placeholder="e.g. First reading session">
+            <div class="button-row">
+              <button id="save-checkpoint" class="button button-secondary" type="button">Save checkpoint</button>
+              <button id="restore-checkpoint" class="button button-quiet" type="button" disabled>Restore</button>
+            </div>
+            <p id="checkpoint-status" class="inline-status" aria-live="polite">No checkpoint saved yet.</p>
+          </section>
+          <section class="card reset-card">
+            <div><h2>Start over</h2><p>Remove this notebook and its saved checkpoint from this browser.</p></div>
+            <button id="reset-notebook" class="button button-danger" type="button">Reset notebook</button>
+          </section>
+        </aside>
+      </div>
+    </main>
+    <footer><span>ResearchTrace</span><span>Offline research-tracking demo · No account or installation needed</span></footer>
+  </body>
+</html>
